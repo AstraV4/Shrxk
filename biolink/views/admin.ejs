@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin</title>
+<link rel="stylesheet" href="/static/css/app.css" />
+<style>
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border)}
+th{color:var(--dim);font-weight:600}
+.tag{font-size:.72rem;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.08);margin-right:4px}
+.tag.on{background:var(--accent);color:#fff}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+.actions button{padding:6px 10px;font-size:.78rem}
+</style>
+</head>
+<body>
+<div class="container dash">
+  <div class="dash-head">
+    <div><h2>🛠️ Panneau admin</h2><div class="current"><%= users.length %> compte<%= users.length>1?'s':'' %></div></div>
+    <nav style="display:flex;gap:10px"><a class="btn" href="/dashboard">Mon profil</a></nav>
+  </div>
+  <div class="panel">
+    <table>
+      <thead><tr><th>Pseudo</th><th>Vues</th><th>Statuts</th><th>Actions</th></tr></thead>
+      <tbody>
+      <% users.forEach(function(u){ %>
+        <tr>
+          <td><a href="/<%= u.username %>" target="_blank" style="color:var(--accent)">@<%= u.username %></a></td>
+          <td><%= u.views %></td>
+          <td>
+            <span class="tag <%= u.verified?'on':'' %>"><%= u.verified?'✓ Vérifié':'non vérifié' %></span>
+            <span class="tag <%= u.staff?'on':'' %>"><%= u.staff?'★ Staff':'—' %></span>
+          </td>
+          <td>
+            <div class="actions">
+              <form method="POST" action="/admin/toggle"><input type="hidden" name="id" value="<%= u.id %>"/><input type="hidden" name="field" value="verified"/><button class="btn" type="submit"><%= u.verified?'Retirer vérifié':'Vérifier' %></button></form>
+              <form method="POST" action="/admin/toggle"><input type="hidden" name="id" value="<%= u.id %>"/><input type="hidden" name="field" value="staff"/><button class="btn" type="submit"><%= u.staff?'Retirer staff':'Staff' %></button></form>
+              <form method="POST" action="/admin/delete" onsubmit="return confirm('Supprimer @<%= u.username %> définitivement ?')"><input type="hidden" name="id" value="<%= u.id %>"/><button class="btn btn-danger" type="submit">Supprimer</button></form>
+            </div>
+          </td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
